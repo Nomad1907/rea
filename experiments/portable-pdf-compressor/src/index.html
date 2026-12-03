@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Ağ erişimi tamamen kapalı: hiçbir istek (fetch, resim, font, form) dışarı çıkamaz. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src data: blob:; frame-src 'none'; worker-src 'none'; object-src 'none'; media-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>PDF Araç Kutusu</title>
+<style>
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --text: #1d232b; --muted: #5f6b7a; --border: #dde2e8;
+  --accent: #2563eb; --accent-soft: #e8efff; --ok: #157347; --err: #b42318; --thumb: #eef1f5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111418; --card: #1a1f25; --text: #e7ebf0; --muted: #9aa6b4; --border: #2c343e;
+    --accent: #6c9cff; --accent-soft: #1d2a44; --ok: #4ec98a; --err: #ff7b72; --thumb: #232a33; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 28px 16px 48px; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+h2 { font-size: 21px; margin: 0; }
+h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 22px 0 8px; }
+.sub { color: var(--muted); margin: 0 0 14px; }
+.badge { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; padding: 4px 10px;
+  border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin: 0 6px 6px 0; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-top: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.tool { text-align: left; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+  cursor: pointer; color: inherit; font: inherit; display: flex; gap: 12px; align-items: flex-start; }
+.tool:hover, .tool:focus-visible { border-color: var(--accent); background: var(--accent-soft); outline: none; }
+.tool .ic { font-size: 22px; line-height: 1; width: 28px; text-align: center; flex: none; }
+.tool b { display: block; }
+.tool small { color: var(--muted); }
+.head { display: flex; gap: 12px; align-items: center; }
+.back { background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; }
+.drop { border: 2px dashed var(--border); border-radius: 12px; padding: 26px 16px; text-align: center; cursor: pointer; }
+.drop.over, .drop:hover { border-color: var(--accent); background: var(--accent-soft); }
+.drop strong { display: block; font-size: 16px; }
+.drop span { color: var(--muted); font-size: 14px; }
+ul.files { list-style: none; margin: 12px 0 0; padding: 0; }
+ul.files li { display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--border); padding: 8px 0; flex-wrap: wrap; }
+ul.files li:first-child { border-top: 0; }
+.fname { flex: 1 1 200px; overflow-wrap: anywhere; font-weight: 600; }
+.fname small { font-weight: 400; color: var(--muted); }
+.icon-btn { background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 6px; width: 32px; height: 30px; cursor: pointer; font: inherit; }
+.icon-btn:hover { border-color: var(--accent); }
+input[type=text], input[type=number], select { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
+input.range { width: 150px; }
+.opts { display: grid; gap: 10px; }
+.opts label { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.opts .row { display: flex; gap: 16px; flex-wrap: wrap; }
+.opts small, .hint { color: var(--muted); font-size: 13px; }
+.choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.choice label { border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; cursor: pointer; display: block; }
+.choice label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.choice small { display: block; }
+.actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+.btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; font: inherit;
+  font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; display: inline-block; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+progress { width: 100%; height: 8px; margin-top: 12px; }
+.status { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.status.err { color: var(--err); }
+ul.out { list-style: none; margin: 0; padding: 0; }
+ul.out li { display: flex; gap: 10px; align-items: center; border-top: 1px solid var(--border); padding: 9px 0; }
+ul.out li:first-child { border-top: 0; }
+ul.out .meta { flex: 1; overflow-wrap: anywhere; }
+ul.out small { color: var(--muted); display: block; }
+.gain { color: var(--ok); font-weight: 600; }
+.pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; margin-top: 12px; }
+.pg { position: relative; background: var(--thumb); border: 2px solid transparent; border-radius: 10px; padding: 8px 8px 4px; text-align: center; cursor: grab; user-select: none; }
+.pg.sel { border-color: var(--accent); background: var(--accent-soft); }
+.pg.drag { opacity: .4; }
+.pg .im { height: 132px; display: flex; align-items: center; justify-content: center; }
+.pg img, .pg .blank { max-width: 100%; max-height: 128px; box-shadow: 0 1px 3px rgba(0,0,0,.25); background: #fff; transition: transform .15s; }
+.pg .blank { width: 90px; height: 127px; }
+.pg .no { font-size: 12px; color: var(--muted); }
+.pg .tools { position: absolute; top: 4px; right: 4px; display: none; gap: 3px; }
+.pg:hover .tools, .pg:focus-within .tools { display: flex; }
+.pg .tools button { width: 26px; height: 24px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; font-size: 13px; padding: 0; }
+.toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+details { color: var(--muted); font-size: 14px; }
+details summary { cursor: pointer; color: var(--text); font-weight: 600; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<main id="app">
+  <section id="home">
+    <h1>PDF Araç Kutusu</h1>
+    <p class="sub">Kurulum gerektirmez, internete bağlanmaz. Dosyalarınız bilgisayarınızdan hiç çıkmaz.</p>
+    <span class="badge">● Çevrimdışı</span><span class="badge">● Ağ erişimi engelli</span><span class="badge">● Tek dosya</span>
+    <div id="toolGroups"></div>
+    <div class="card">
+      <details>
+        <summary>Gizlilik ve nasıl çalışır?</summary>
+        <p>Bu program tek bir HTML dosyasıdır ve tüm işlemi tarayıcınızın içinde, kendi bilgisayarınızda yapar. Sayfadaki
+          güvenlik politikası (Content-Security-Policy) her türlü ağ isteğini engeller; program isteseydi bile dışarıya veri
+          gönderemezdi. İsterseniz internet bağlantınızı kesip kullanabilirsiniz.</p>
+        <p>Parola korumalı PDF'ler işlenmez. Açık kaynak bileşenler: pdf-lib (MIT), pako (MIT/Zlib), pdf.js (Apache 2.0).</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="toolView" class="hidden">
+    <div class="head"><button class="back" type="button" data-back>← Araçlar</button><h2 id="toolTitle"></h2></div>
+    <p class="sub" id="toolDesc" style="margin-top:8px"></p>
+    <div class="card">
+      <div class="drop" role="button" tabindex="0" id="drop"><strong id="dropTitle"></strong><span id="dropHint"></span></div>
+      <input id="picker" type="file" multiple hidden>
+      <ul class="files" id="fileList"></ul>
+    </div>
+    <form class="card opts" id="toolOptions"></form>
+    <div class="actions"><button class="btn" id="runBtn" type="button">Başlat</button></div>
+    <progress id="progress" class="hidden" max="1" value="0"></progress>
+    <div class="status" id="status"></div>
+    <div class="card hidden" id="results">
+      <ul class="out" id="outList"></ul>
+      <div class="actions"><button class="btn ghost hidden" id="zipBtn" type="button">Tümünü ZIP olarak indir</button></div>
+    </div>
+  </section>
+
+  <section id="orgView" class="hidden">
+    <div class="head"><button class="back" type="button" data-back>← Araçlar</button><h2>Sayfa düzenleyici</h2></div>
+    <p class="sub" style="margin-top:8px">Sayfaları sürükleyerek sıralayın; döndürün, silin, boş sayfa ekleyin. Birden fazla PDF ekleyerek görsel olarak birleştirebilirsiniz. Birden çok sayfa seçmek için Ctrl (Mac'te ⌘) tuşuyla tıklayın.</p>
+    <div class="card">
+      <div class="drop" role="button" tabindex="0" id="orgDrop"><strong>PDF ekleyin</strong><span>Sürükleyip bırakın veya tıklayın</span></div>
+      <input id="orgPicker" type="file" accept="application/pdf,.pdf" multiple hidden>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <button class="btn ghost" type="button" data-org="all">Tümünü seç</button>
+        <button class="btn ghost" type="button" data-org="left">⟲ Sola döndür</button>
+        <button class="btn ghost" type="button" data-org="right">⟳ Sağa döndür</button>
+        <button class="btn ghost" type="button" data-org="delete">✕ Sil</button>
+        <button class="btn ghost" type="button" data-org="blank">＋ Boş sayfa</button>
+        <button class="btn ghost" type="button" data-org="reverse">⇅ Ters çevir</button>
+        <span class="hint" id="orgInfo"></span>
+      </div>
+      <div class="pages" id="pages"></div>
+      <div class="actions"><button class="btn" id="orgSave" type="button">PDF olarak kaydet</button></div>
+      <div class="status" id="orgStatus"></div>
+      <ul class="out" id="orgOut"></ul>
+    </div>
+  </section>
+</main>
+<script>/*__PAKO__*/</script>
+<script>/*__PDFLIB__*/</script>
+<script type="module">/*__PDFJS_WORKER__*/</script>
+<script type="module">/*__PDFJS__*/</script>
+<script>/*__ENGINE__*/</script>
+<script>/*__RENDER__*/</script>
+<script>/*__ZIP__*/</script>
+<script>/*__TOOLS__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>
