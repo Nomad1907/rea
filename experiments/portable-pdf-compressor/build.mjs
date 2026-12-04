@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(root, p), 'utf8');
+const base64 = (p) => readFileSync(join(root, p)).toString('base64');
 
 // `</script` bir satır içi betiği erken kapatır; kaçışlanması gerekir.
 const safe = (code) => code.replace(/<\/script/gi, '<\\/script');
@@ -18,6 +19,14 @@ const parts = {
   RENDER: read('src/render.js'),
   ZIP: read('src/zip.js'),
   TOOLS: read('src/tools.js'),
+  OCR: read('src/ocr.js'),
+  DOCX: read('src/docx.js'),
+  PDF2DOCX: read('src/pdf2docx.js'),
+  TESS_CORE: read('node_modules/tesseract.js-core/tesseract-core-simd-lstm.js'),
+  TESS_WORKER: read('src/ocr-worker.js'),
+  TESS_WASM: base64('node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm'),
+  TESS_TUR: base64('node_modules/@tesseract.js-data/tur/4.0.0_best_int/tur.traineddata.gz'),
+  TESS_ENG: base64('node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz'),
   APP: read('src/app.js'),
 };
 

@@ -152,6 +152,35 @@
       },
     },
     {
+      id: 'pdf2word', group: 'Dönüştür', icon: 'W', title: 'PDF\'den Word',
+      desc: 'PDF\'i düzenlenebilir Word (DOCX) belgesine çevirin. Taranmış sayfalarda OCR çalışır; tablolar, birleştirilmiş hücreler, sütunlar, girintiler ve resimler korunur. Emin olunamayan kelimeler vurgulanır.',
+      accept: 'pdf', multi: false,
+      options: `
+        <div class="row">
+          <label>OCR: <select name="ocr"><option value="auto" selected>Otomatik (metin katmanı yoksa)</option><option value="always">Her sayfada (taranmış belge)</option><option value="never">Kapalı</option></select></label>
+          <label>Dil: <select name="lang"><option value="tur" selected>Türkçe</option><option value="eng">İngilizce</option><option value="tur+eng">Türkçe + İngilizce</option></select></label>
+        </div>
+        <div class="row">
+          <label>OCR yazı tipi: <select name="font"><option>Times New Roman</option><option>Arial</option><option>Calibri</option><option>Cambria</option><option>Courier New</option></select></label>
+          <label>Sayfalar: <input type="text" name="range" placeholder="Tümü"></label>
+        </div>
+        <label>Düzen: <select name="layout"><option value="exact" selected>Birebir — satır sonları orijinaldeki gibi</option><option value="flow">Akan metin — düzenlemesi kolay</option></select></label>
+        <label><input type="checkbox" name="comments" checked> Vurgulanan kelimelere Word yorumu ekle <small>(OCR'nin okuduğu, düzelttiği ve diğer olasılıklar)</small></label>
+        <label><input type="checkbox" name="tables" checked> Tabloları algıla</label>
+        <label><input type="checkbox" name="images" checked> Resimleri aktar</label>
+        <p class="legend"><mark class="hl-guess">sarı</mark> = OCR tahmin etti / düzeltti, kontrol edin · <mark class="hl-bad">kırmızı</mark> = okunamadı, en olası okuma yazıldı</p>`,
+      async run(files, o, ui) {
+        const { bytes, report: r } = await window.PdfToDocx.convert(files[0].bytes, { ...o, keepLines: o.layout !== 'flow', onProgress: ui.progress });
+        const parts = [`${r.pages} sayfa`];
+        if (r.ocrPages) parts.push(`${r.ocrPages} sayfada OCR`);
+        if (r.tables) parts.push(`${r.tables} tablo`);
+        if (r.images) parts.push(`${r.images} resim`);
+        if (r.ocrPages) parts.push(`${r.guessed} tahmin (sarı)`, `${r.unreadable} okunamayan (kırmızı)`);
+        if (r.skewed) parts.push(`${r.skewed} eğik sayfa düzeltildi`);
+        return [{ name: `${base(files[0].name)}.docx`, bytes, note: `${fmt(bytes.length)} · ${parts.join(' · ')}` }];
+      },
+    },
+    {
       id: 'watermark', group: 'Ekle', icon: '◈', title: 'Filigran',
       desc: 'Sayfalara yarı saydam metin filigranı ekleyin (ör. GİZLİ, TASLAK).', accept: 'pdf', multi: true,
       options: `
@@ -387,7 +416,8 @@
     return el('a', { class: 'btn', href: url, download: name }, 'İndir');
   }
 
-  const mimeOf = (name) => (/\.png$/i.test(name) ? 'image/png' : /\.jpe?g$/i.test(name) ? 'image/jpeg' : 'application/pdf');
+  const mimeOf = (name) => (/\.png$/i.test(name) ? 'image/png' : /\.jpe?g$/i.test(name) ? 'image/jpeg'
+    : /\.docx$/i.test(name) ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/pdf');
 
   $('runBtn').addEventListener('click', async () => {
     if (!files.length) return;

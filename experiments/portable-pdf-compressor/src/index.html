@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Ağ erişimi tamamen kapalı: hiçbir istek (fetch, resim, font, form) dışarı çıkamaz. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src data: blob:; frame-src 'none'; worker-src 'none'; object-src 'none'; media-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src data: blob:; frame-src 'none'; worker-src blob:; object-src 'none'; media-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>PDF Araç Kutusu</title>
 <style>
@@ -86,6 +86,9 @@ ul.out small { color: var(--muted); display: block; }
 details { color: var(--muted); font-size: 14px; }
 details summary { cursor: pointer; color: var(--text); font-weight: 600; }
 .hidden { display: none !important; }
+  .legend { font-size: .85rem; color: var(--muted, #666); margin: .4rem 0 0; }
+  .hl-guess { background: #ffff00; color: #000; padding: 0 .2em; }
+  .hl-bad { background: #ff9b9b; color: #000; padding: 0 .2em; }
 </style>
 </head>
 <body>
@@ -148,6 +151,12 @@ details summary { cursor: pointer; color: var(--text); font-weight: 600; }
     </div>
   </section>
 </main>
+<!-- OCR bileşenleri: çalıştırılmaz, worker'a veri olarak aktarılır. -->
+<script type="text/plain" id="tess-core">/*__TESS_CORE__*/</script>
+<script type="text/plain" id="tess-worker">/*__TESS_WORKER__*/</script>
+<script type="application/octet-stream" id="tess-wasm">/*__TESS_WASM__*/</script>
+<script type="application/octet-stream" id="tess-tur">/*__TESS_TUR__*/</script>
+<script type="application/octet-stream" id="tess-eng">/*__TESS_ENG__*/</script>
 <script>/*__PAKO__*/</script>
 <script>/*__PDFLIB__*/</script>
 <script type="module">/*__PDFJS_WORKER__*/</script>
@@ -156,6 +165,9 @@ details summary { cursor: pointer; color: var(--text); font-weight: 600; }
 <script>/*__RENDER__*/</script>
 <script>/*__ZIP__*/</script>
 <script>/*__TOOLS__*/</script>
+<script>/*__OCR__*/</script>
+<script>/*__DOCX__*/</script>
+<script>/*__PDF2DOCX__*/</script>
 <script>/*__APP__*/</script>
 </body>
 </html>

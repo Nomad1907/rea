@@ -80,5 +80,5 @@
     }
   }
 
-  global.PdfRender = { forEachPage, canvasBytes, thumbnails };
+  global.PdfRender = { open, renderPage, forEachPage, canvasBytes, thumbnails };
 })(typeof window !== 'undefined' ? window : globalThis);
