@@ -30,7 +30,12 @@ const parts = {
   APP: read('src/app.js'),
 };
 
+// Logo: sayfa başlığında satır içi SVG, sekme simgesi olarak data: URI (ağ isteği yok).
+const logo = read('assets/logo.svg').trim();
+
 let html = read('src/index.html');
+html = html.replace('/*__LOGO_SVG__*/', () => logo)
+  .replace('/*__LOGO_URI__*/', () => `data:image/svg+xml,${encodeURIComponent(logo)}`);
 for (const [key, code] of Object.entries(parts)) {
   const marker = `/*__${key}__*/`;
   if (!html.includes(marker)) throw new Error(`Yer tutucu bulunamadı: ${marker}`);

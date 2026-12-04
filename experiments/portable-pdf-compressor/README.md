@@ -123,6 +123,8 @@ npm test        # derler; Chromium + poppler (+ PDF→Word için python-docx ve 
 | `ocr.js`, `ocr-worker.js` | Gömülü Tesseract köprüsü ve worker'ı |
 | `app.js` | Arayüz |
 
+`assets/logo.svg` uygulama logosudur. Derlemede sayfa başlığına ve sekme simgesine gömülür.
+
 `portable/PDF-Arac-Kutusu.html` derlenmiş, dağıtıma hazır dosyadır.
 
 Testler gerçek Chromium'da çalışır ve şunları doğrular:
